@@ -22,6 +22,29 @@ for (const post of parsed.posts) {
   if (seen.has(post)) throw new Error(`Duplicate post URL: ${post}`);
   seen.add(post);
 }
+// Every post must come from the same X account: the bounty scores one
+// account's four quote posts, so a stray link from another handle would
+// be refused by the house and waste the entry.
+const handles = new Set(
+  [...seen].map((url) => url.split("/")[3].toLowerCase()),
+);
+if (handles.size !== 1) {
+  throw new Error(
+    `POSTS.json mixes accounts: ${[...handles].join(", ")}`,
+  );
+}
+// The bounty accepts at most four posts, one per make.fun pool post.
+if (seen.size > 4) {
+  throw new Error(`POSTS.json lists ${seen.size} posts, at most 4 allowed`);
+}
+// Post ids grow with time; report the span so a stale link from an
+// earlier edition stands out in the run log.
+const ids = [...seen].map((url) => BigInt(url.split("/")[5]));
+const first = ids.reduce((a, b) => (a < b ? a : b));
+const last = ids.reduce((a, b) => (a > b ? a : b));
+console.log(
+  `Account ${[...handles][0]}, post ids ${first}..${last}`,
+);
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "POSTS.json"), raw.endsWith("\n") ? raw : raw + "\n", {
   mode: 0o644,

@@ -21,6 +21,21 @@ cat out/POSTS.json
 `main.ts` validates that `POSTS.json` lists well-formed, distinct post
 URLs, then copies it into the output directory.
 
+## How the entry was made
+
+Each quote post answers a different make.fun pool post, carries its own
+words plus the entrant's play code, and the same account liked every
+make.fun post it answers. The posts went up early in the window so
+organic likes, reposts and quotes have the full day to accumulate
+before the house reads the counts at the deadline. Nothing here buys
+engagement: the score is whatever the posts earn on their own.
+
+`main.ts` guards the hand-in list before copying it: every URL must be
+a canonical X post address, duplicates are rejected, all four posts
+must share one account handle, and the list may hold at most four
+posts. A typo therefore fails loudly here instead of being refused by
+the house after submission.
+
 ## Files
 
 - `POSTS.json` — the four quote-post URLs.
